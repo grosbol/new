@@ -1,0 +1,9 @@
+{
+  "name": "new — Ubuntu dev environment",
+  "user": "dev",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "install": "gcc --version && g++ --version && make --version && git --version"
+}
