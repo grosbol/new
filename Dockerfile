@@ -30,7 +30,16 @@ ARG USERNAME=dev
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
 
-RUN groupadd --gid $USER_GID $USERNAME \
+# Newer Ubuntu base images ship a default non-root user/group at UID/GID 1000.
+# Free that UID/GID (if taken) before creating the dev user so the build is
+# reproducible across base-image versions.
+RUN if existing_user="$(getent passwd $USER_UID | cut -d: -f1)" && [ -n "$existing_user" ]; then \
+        userdel -r "$existing_user" 2>/dev/null || true; \
+    fi \
+    && if existing_group="$(getent group $USER_GID | cut -d: -f1)" && [ -n "$existing_group" ]; then \
+        groupdel "$existing_group" 2>/dev/null || true; \
+    fi \
+    && groupadd --gid $USER_GID $USERNAME \
     && useradd --uid $USER_UID --gid $USER_GID -m -s /bin/bash $USERNAME \
     && echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$USERNAME \
     && chmod 0440 /etc/sudoers.d/$USERNAME
