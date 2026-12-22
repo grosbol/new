@@ -26,9 +26,16 @@ export function pickFile(accept = ''): Promise<Picked | null> {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = accept
-    input.oncancel = () => resolve(null)
+    // I dokumentet, så elementet ikke kan ryddes væk mens dialogen er åben
+    input.hidden = true
+    document.body.append(input)
+    input.oncancel = () => {
+      input.remove()
+      resolve(null)
+    }
     input.onchange = () => {
       const f = input.files?.[0]
+      input.remove()
       if (!f) return resolve(null)
       f.arrayBuffer().then((data) => resolve({ name: f.name, data }), reject)
     }

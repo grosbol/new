@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { addEntry, createVault, expect, lock, PW, saved, test, unlock } from './helpers'
 
 test('låser efter inaktivitet og gemmer den halve redigering', async ({ page }) => {
@@ -129,7 +130,7 @@ test('holder en fil på disken i takt', async ({ page }) => {
   await saved(page)
 })
 
-test('en gemt kopi kan åbnes, også når der gemmes imens', async ({ page }, info) => {
+test('en gemt kopi kan åbnes, også når der gemmes imens', async ({ page }) => {
   await createVault(page)
   await page.getByRole('button', { name: 'Ny post' }).click()
   await page.getByLabel('Titel').fill('Med i kopien')
@@ -137,15 +138,14 @@ test('en gemt kopi kan åbnes, også når der gemmes imens', async ({ page }, in
   await page.getByRole('button', { name: 'Indstillinger' }).click()
   const wait = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Gem en kopi' }).click()
-  const file = info.outputPath('kopi.kdbx')
-  await (await wait).saveAs(file)
+  const copy = await readFile(await (await wait).path())
   await lock(page)
   await page.getByRole('button', { name: 'Fjern fra denne enhed' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Fjern fra denne enhed' }).click()
   await page.evaluate(() => Object.assign(window, { showOpenFilePicker: undefined }))
   const chooser = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: 'Åbn KeePass-fil' }).click()
-  await (await chooser).setFiles(file)
+  await (await chooser).setFiles({ name: 'kopi.kdbx', mimeType: 'application/octet-stream', buffer: copy })
   await unlock(page)
   await expect(page.getByRole('button', { name: /Med i kopien/ })).toBeVisible()
 })
