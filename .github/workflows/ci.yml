@@ -71,7 +71,7 @@ jobs:
           ram-size: 4096M
           enable-hw-keyboard: true
           working-directory: android
-          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon || { cat app/build/outputs/androidTest-results/connected/debug/*.xml; adb shell dumpsys webviewupdate | head -20; adb logcat -d | grep -E ' (Capacitor|Capacitor/[A-Za-z]*|chromium|cr_[A-Za-z]*|AndroidRuntime|TestRunner) *: |Killing .*noegleskab' | cut -c1-400 | tail -120; exit 1; }
+          script: sh ../scripts/android-autofill-test.sh
 
   ios:
     # Intel, fordi arm64-maskinerne (macos-latest) ofte ikke er ledige
