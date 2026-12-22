@@ -55,6 +55,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await audit(page, 'liste')
       await shot('6-liste')
       await page.getByRole('button', { name: 'Vis mapper' }).click()
+      await expect(page.getByRole('button', { name: 'Lås', exact: true })).toBeVisible()
       await audit(page, 'mapper')
       await shot('7-mapper')
       await page.goBack()

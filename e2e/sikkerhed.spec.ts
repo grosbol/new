@@ -99,7 +99,10 @@ test('to faner overskriver ikke hinanden', async ({ page, context }) => {
   await expect(other.locator('.entries li')).toHaveCount(2)
 })
 
-test('holder en fil på disken i takt', async ({ page }) => {
+test('holder en fil på disken i takt', async ({ playwright, baseURL }, info) => {
+  // En rigtig profil i stedet for inkognito, hvor Chromium 153 går ned når et OPFS-håndtag gemmes
+  const context = await playwright.chromium.launchPersistentContext(info.outputPath('profile'), { baseURL, locale: 'da-DK' })
+  const page = context.pages()[0]
   // OPFS giver rigtige filhåndtag uden systemets dialog
   await page.addInitScript(() => {
     const get = async () => (await navigator.storage.getDirectory()).getFileHandle('v.kdbx', { create: true })
@@ -128,6 +131,7 @@ test('holder en fil på disken i takt', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Ny.*/ }).first()).toBeVisible()
   await expect(page.locator('.entries li')).toHaveCount(1)
   await saved(page)
+  await context.close()
 })
 
 test('en gemt kopi kan åbnes, også når der gemmes imens', async ({ page }) => {
