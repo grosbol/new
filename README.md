@@ -68,7 +68,7 @@ Slås til under Indstillinger i en åben hvælving.
   for at kunne vise forslag over tastaturet. Slår du autofyld fra, slettes det hele.
 
 En post foreslås på sit eget domæne og dets underdomæner, og aldrig på en ukrypteret side, medmindre
-postens adresse selv er `http://`. En app foreslås ud fra `androidapp://pakkenavn` i feltet Webadresse
+postens adresse selv er `http://`. En app foreslås ud fra `androidapp://pakkenavn` i feltet Websted
 eller i et ekstra felt med navnet `KP2A_URL`.
 
 ## Opbygning
