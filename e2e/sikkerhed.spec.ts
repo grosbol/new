@@ -99,9 +99,9 @@ test('to faner overskriver ikke hinanden', async ({ page, context }) => {
   await expect(other.locator('.entries li')).toHaveCount(2)
 })
 
-test('holder en fil på disken i takt', async ({ playwright, baseURL }, info) => {
+test('holder en fil på disken i takt', async ({ playwright, baseURL }) => {
   // En rigtig profil i stedet for inkognito, hvor Chromium 153 går ned når et OPFS-håndtag gemmes
-  const context = await playwright.chromium.launchPersistentContext(info.outputPath('profile'), { baseURL, locale: 'da-DK' })
+  const context = await playwright.chromium.launchPersistentContext('', { baseURL, locale: 'da-DK' })
   const page = context.pages()[0]
   // OPFS giver rigtige filhåndtag uden systemets dialog
   await page.addInitScript(() => {
