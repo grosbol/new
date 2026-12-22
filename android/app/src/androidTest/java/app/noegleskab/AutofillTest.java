@@ -57,8 +57,12 @@ public class AutofillTest {
         find(By.desc("kode")).click();
         find(By.text(Pattern.compile("(Fill in with|Udfyld med) Nøgleskab"))).click();
 
-        find(By.clazz("android.widget.EditText")).click();
+        // Login-appen har også tekstfelter og kan stadig være på skærmen
+        BySelector master = By.pkg("app.noegleskab").clazz("android.widget.EditText");
+        find(master).click();
+        find(By.copy(master).focused(true));
         device.executeShellCommand("input text testkode");
+        find(By.copy(master).text(Pattern.compile(".{8}")));
         device.executeShellCommand("input keyevent KEYCODE_ENTER");
 
         find(By.textContains("Den rigtige")).click();

@@ -4,6 +4,6 @@
 cat app/build/outputs/androidTest-results/connected/debug/*.xml
 adb shell dumpsys webviewupdate | head -20
 adb logcat -d |
-  grep -E ' (Capacitor|Capacitor/[A-Za-z]*|chromium|cr_[A-Za-z]*|AndroidRuntime|TestRunner) *: |Killing .*noegleskab' |
+  grep -E ' (Capacitor|Capacitor/[A-Za-z]*|chromium|AndroidRuntime|TestRunner) *: |Killing .*noegleskab' |
   cut -c1-400 | tail -120
 exit 1
