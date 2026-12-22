@@ -2,6 +2,7 @@ package app.noegleskab;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -43,6 +44,10 @@ public class AutofillTest {
         }
         String info = "{\"id\":\"test\",\"name\":\"Test\",\"updatedAt\":1,\"rev\":\"1\",\"needsKeyFile\":false}";
         Files.write(new File(dir, "test.json").toPath(), info.getBytes(StandardCharsets.UTF_8));
+        // En nystartet emulator kan stå på låseskærmen eller vise at en systemapp er langsom
+        device.executeShellCommand("settings put global hide_error_dialogs 1");
+        device.wakeUp();
+        device.executeShellCommand("wm dismiss-keyguard");
         device.executeShellCommand("settings put secure autofill_service app.noegleskab/app.noegleskab.VaultAutofillService");
     }
 
@@ -53,7 +58,8 @@ public class AutofillTest {
 
     @Test
     public void udfylderLoginIEnAndenApp() throws Exception {
-        device.executeShellCommand("am start -W -n app.noegleskab.test/app.noegleskab.LoginActivity");
+        String started = device.executeShellCommand("am start -W -n app.noegleskab.test/app.noegleskab.LoginActivity");
+        assertTrue(started, started.contains("Status: ok"));
         find(By.desc("kode")).click();
         find(By.text(Pattern.compile("(Fill in with|Udfyld med) Nøgleskab"))).click();
 
@@ -76,10 +82,10 @@ public class AutofillTest {
         UiObject2 found = device.wait(Until.findObject(what), 30_000);
         if (found == null) {
             StringBuilder seen = new StringBuilder();
-            for (UiObject2 o : device.findObjects(By.pkg(Pattern.compile("app\\.noegleskab.*")))) {
+            for (UiObject2 o : device.findObjects(By.pkg(Pattern.compile("(?!.*inputmethod).*")))) {
                 try {
                     String text = o.getText() + " / " + o.getContentDescription();
-                    if (!text.equals("null / null") && !text.equals(" / null")) seen.append(o.getClassName()).append(": ").append(text).append(o.isFocused() ? " (fokus)" : "").append('\n');
+                    if (!text.equals("null / null") && !text.equals(" / null")) seen.append(o.getApplicationPackage()).append(' ').append(o.getClassName()).append(": ").append(text).append(o.isFocused() ? " (fokus)" : "").append('\n');
                 } catch (StaleObjectException e) {
                     // Skærmen ændrede sig imens
                 }
