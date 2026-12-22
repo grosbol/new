@@ -67,7 +67,7 @@ jobs:
           target: google_apis
           arch: x86_64
           working-directory: android
-          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon || { cat app/build/outputs/androidTest-results/connected/debug/*.xml; exit 1; }
+          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon || { cat app/build/outputs/androidTest-results/connected/debug/*.xml; adb logcat -d | grep -E 'noegleskab|Capacitor|chromium|Autofill|AndroidRuntime' | tail -150; exit 1; }
 
   ios:
     # Intel, fordi arm64-maskinerne (macos-latest) ofte ikke er ledige

@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.BySelector;
+import androidx.test.uiautomator.StaleObjectException;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
@@ -70,9 +71,16 @@ public class AutofillTest {
     private UiObject2 find(BySelector what) throws Exception {
         UiObject2 found = device.wait(Until.findObject(what), 30_000);
         if (found == null) {
-            ByteArrayOutputStream dump = new ByteArrayOutputStream();
-            device.dumpWindowHierarchy(dump);
-            assertNotNull("Fandt ikke " + what + "\n" + dump, found);
+            StringBuilder seen = new StringBuilder();
+            for (UiObject2 o : device.findObjects(By.pkg(Pattern.compile("app\\.noegleskab.*")))) {
+                try {
+                    String text = o.getText() + " / " + o.getContentDescription();
+                    if (!text.equals("null / null") && !text.equals(" / null")) seen.append(o.getClassName()).append(": ").append(text).append(o.isFocused() ? " (fokus)" : "").append('\n');
+                } catch (StaleObjectException e) {
+                    // Skærmen ændrede sig imens
+                }
+            }
+            assertNotNull("Fandt ikke " + what + ". Skærmen viser:\n" + seen, found);
         }
         return found;
     }
