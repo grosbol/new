@@ -11,6 +11,8 @@ export interface VaultInfo {
   rev: string
   needsKeyFile: boolean
   quick?: QuickRecord
+  /** iOS: hvælvingen deles med autofyld-udvidelsen */
+  autofill?: boolean
   /** Kun web: en fil på disken som holdes i takt med den lokale kopi */
   file?: FileSystemFileHandle
   fileHash?: string

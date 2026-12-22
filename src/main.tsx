@@ -2,6 +2,7 @@ import '@fontsource-variable/instrument-sans/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import './styles.css'
 import { createRoot } from 'react-dom/client'
+import { fillRequest } from './core/autofill'
 import { clearExports } from './core/files'
 import { installArgon2 } from './core/kdf'
 import { isNative } from './core/store'
@@ -23,4 +24,4 @@ if (isNative) {
   })
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+void fillRequest().then((request) => createRoot(document.getElementById('root')!).render(<App request={request} />))

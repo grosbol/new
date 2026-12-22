@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { autofill, isIos } from '../core/autofill'
 import { canLinkFiles, pickFile, pickSaveHandle, safeName, saveFile } from '../core/files'
 import { quickAvailable } from '../core/quick'
+import { isNative } from '../core/store'
 import { session } from '../core/session'
 import { settings, type Settings } from '../core/settings'
 import { cipherName, KDF_DEFAULT, kdfInfo, makeCredentials, setKdf } from '../core/vault'
@@ -42,6 +44,7 @@ export function SettingsView() {
             {t(info.quick ? 'turnOff' : 'turnOn')}
           </Button>
         </Item>
+        {isNative && <AutofillItem />}
         <Item title={t('changeMaster')}>
           <Button onClick={() => setChanging(true)}>{t('edit')}</Button>
         </Item>
@@ -113,6 +116,38 @@ export function SettingsView() {
       </Section>
       {changing && <ChangeMaster onClose={() => setChanging(false)} />}
     </>
+  )
+}
+
+function AutofillItem() {
+  const s = useSession()
+  const [status, setStatus] = useState({ supported: true, enabled: false })
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const read = () => void autofill.status().then(setStatus, () => {})
+    read()
+    // Brugeren kommer tilbage fra systemets indstillinger
+    document.addEventListener('visibilitychange', read)
+    return () => document.removeEventListener('visibilitychange', read)
+  }, [])
+  const on = !!s.open!.info.autofill
+  const toggle = async () => {
+    setBusy(true)
+    try {
+      await s.setAutofill(!on)
+      if (!on && !status.enabled) toast(t('autofillOn'), { action: { label: t('openSettings'), run: () => void autofill.openSettings() } })
+    } catch (e) {
+      toastError(e)
+    }
+    setBusy(false)
+  }
+  const hint = !status.supported ? t('quickMissing') : isIos ? t('autofillIos') : t(status.enabled ? 'autofillActive' : 'autofillAndroid')
+  return (
+    <Item title={t('autofill')} hint={hint}>
+      <Button disabled={busy || !status.supported} onClick={() => (isIos ? toggle() : autofill.openSettings().catch(toastError))}>
+        {t(!isIos ? 'openSettings' : on ? 'turnOff' : 'turnOn')}
+      </Button>
+    </Item>
   )
 }
 

@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(SecureClipboardPlugin.class);
+        registerPlugin(AutofillPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // Gælder fra første billede, også før web-delen er indlæst

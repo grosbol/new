@@ -223,6 +223,9 @@ textarea { resize: vertical; }
 .page > * { max-width: 680px; margin-inline: auto; }
 .page > * + * { margin-top: 24px; }
 .page h1 { font-size: 1.625rem; }
+.fill { min-height: 100%; padding-top: calc(12px + var(--top)); }
+.fill .form-head { margin-inline: auto; }
+.fill h1 { flex: 1; overflow-wrap: anywhere; }
 .lead { color: var(--muted); }
 .generator { display: grid; gap: 14px; }
 .generated { display: flex; align-items: center; gap: 12px; padding: 14px 20px; min-height: 96px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }

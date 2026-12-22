@@ -18,7 +18,11 @@ export interface Health {
 export async function checkHealth(db: Db): Promise<Health> {
   // qualityCheck=false er KDBX 4.1's måde at undtage fx pinkoder på
   const entries = liveEntries(db).filter((e) => field(e, 'Password') && e.qualityCheck !== false)
-  const byPassword = Map.groupBy(entries, (e) => field(e, 'Password'))
+  const byPassword = new Map<string, Entry[]>()
+  for (const e of entries) {
+    const pw = field(e, 'Password')
+    byPassword.set(pw, [...(byPassword.get(pw) ?? []), e])
+  }
   const weak: Entry[] = []
   for (const [password, group] of byPassword) {
     if ((await strength(password)) < 3) weak.push(...group)

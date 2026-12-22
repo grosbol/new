@@ -1,3 +1,4 @@
+import { autofill, publish } from './autofill'
 import { sha256Hex } from './bytes'
 import { AppError, toAppError } from './errors'
 import type { Creds, Db } from './kdbx'
@@ -80,6 +81,8 @@ class Session {
       await store.write(info)
     }
     this.start(info, db)
+    // Indhenter ændret biometri og en udvidelse der først er slået til i iOS bagefter
+    if (info.autofill) void publish(db).catch(() => {})
     if (this.open?.info.file) await this.syncFile(true)
   }
 
@@ -155,6 +158,7 @@ class Session {
     const data = await saveDb(v.db)
     v.info = { ...v.info, name: v.db.meta.name || v.info.name, rev: crypto.randomUUID(), updatedAt: Date.now() }
     await store.write(v.info, data)
+    if (v.info.autofill) await publish(v.db).catch(() => {})
 
     if (v.info.file) {
       this.fileState = fileError ? 'error' : canWrite ? await this.pushFile(v, data) : 'needsPermission'
@@ -264,6 +268,20 @@ class Session {
     this.emit()
   }
 
+  /** iOS: kun én hvælving ad gangen kan bruges til autofyld. */
+  async setAutofill(on: boolean): Promise<void> {
+    const v = this.open
+    if (!v) return
+    if (on) await publish(v.db)
+    else await autofill.clear()
+    for (const other of await store.list()) {
+      if (other.id !== v.info.id && other.autofill) await store.write({ ...other, autofill: undefined })
+    }
+    v.info = { ...v.info, autofill: on || undefined }
+    await store.write(v.info)
+    this.emit()
+  }
+
   async setQuick(on: boolean, labels: { title: string; cancel: string }): Promise<void> {
     const v = this.open
     if (!v) return
@@ -304,6 +322,7 @@ async function permitted(h: PermissionHandle, ask: boolean): Promise<boolean> {
 
 export async function removeVault(info: VaultInfo): Promise<void> {
   await forgetQuick(info)
+  if (info.autofill) await autofill.clear()
   await store.remove(info.id)
 }
 

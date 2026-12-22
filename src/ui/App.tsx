@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { session } from '../core/session'
 import { settings } from '../core/settings'
+import type { FillRequest } from '../core/autofill'
 import { lang } from '../i18n'
 import { Toasts, useSession, useSettings } from './common'
+import { Fill } from './Fill'
 import { Main } from './Main'
 import { Unlock } from './Unlock'
 
@@ -41,7 +43,7 @@ function useAutoLock(open: boolean) {
   }, [open])
 }
 
-export function App() {
+export function App({ request }: { request: FillRequest | null }) {
   const { open, saving } = useSession()
   const s = useSettings()
   useAutoLock(!!open)
@@ -61,7 +63,7 @@ export function App() {
 
   return (
     <>
-      {open ? <Main key={open.info.id} /> : <Unlock />}
+      {!open ? <Unlock filling={!!request} /> : request ? <Fill request={request} /> : <Main key={open.info.id} />}
       <Toasts />
     </>
   )

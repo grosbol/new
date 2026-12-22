@@ -13,6 +13,7 @@ public struct CapacitorView: UIViewControllerRepresentable {
 class VaultViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(SecureClipboardPlugin())
+        bridge?.registerPluginInstance(AutofillPlugin())
     }
 }
 

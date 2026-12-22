@@ -52,18 +52,35 @@ npx cap open ios       # Xcode, kun på Mac
 ```
 
 App-id'et er `app.noegleskab`. Skift det i `capacitor.config.ts`, `android/app/build.gradle` og Xcode,
-før appen udgives. Ikoner laves ud fra `public/icon.svg` med `npm run icons`.
+før appen udgives. Autofyld-udvidelsens id skal begynde med appens (`<app-id>.autofill`), og gruppen
+`group.app.noegleskab` skal skiftes i `App.entitlements` og `AutofillStore.swift`. Ikoner laves ud fra `public/icon.svg` med `npm run icons`.
+
+## Autofyld
+
+Slås til under Indstillinger i en åben hvælving.
+
+- **Android:** En `AutofillService` finder login-felterne og tilbyder at åbne Nøgleskab. Tjenesten kender
+  ingen koder. De læses først, når du har låst op og valgt en post. Domænet tages kun for gode varer fra
+  kendte browsere, og de kendes på pakkenavnet, ikke på deres signatur.
+- **iOS:** Udvidelsen kan ikke køre appens kode, så den får sin egen liste over navne, koder og
+  websteder, krypteret med AES-256-GCM. Nøglen ligger i Keychain og kræver Face ID eller Touch ID.
+  Listen kan derfor åbnes med biometri, selv om hvælvingen er låst. iOS får brugernavne og websteder
+  for at kunne vise forslag over tastaturet. Slår du autofyld fra, slettes det hele.
+
+En post foreslås på sit eget domæne og dets underdomæner, og aldrig på en ukrypteret side, medmindre
+postens adresse selv er `http://`. En app foreslås ud fra `androidapp://pakkenavn` i feltet Webadresse
+eller i et ekstra felt med navnet `KP2A_URL`.
 
 ## Opbygning
 
 - `src/core/` er alt uden brugerflade: format, krypto, lager, session
 - `src/ui/` er React-brugerfladen, `src/i18n.ts` teksterne
-- `android/` og `ios/` er de native projekter med et lille plugin til udklipsholderen
+- `android/` og `ios/` er de native projekter med plugins til udklipsholder og autofyld
 
 ## Begrænsninger
 
-- Ingen autofyld i andre apps og browsere endnu. Det kræver en AutofillService på Android og en
-  Credential Provider-udvidelse på iOS
+- Autofyld findes på Android og iOS, ikke som browserudvidelse på computeren. Nye logins gemmes ikke
+  automatisk, og på iOS udfyldes engangskoder ikke
 - Adgangsnøgler (passkeys) i filen bevares og vises, men kan ikke bruges til login herfra
 - Ingen skysynkronisering. På mobil flyttes hvælvingen med "Gem en kopi" og "Flet en kopi ind"
 - YubiKey challenge-response understøttes ikke

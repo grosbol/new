@@ -97,7 +97,9 @@ export async function clearExports(): Promise<void> {
 export async function readQr(data: ArrayBuffer): Promise<string | null> {
   const bmp = await createImageBitmap(new Blob([data]))
   const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height))
-  const c = new OffscreenCanvas(Math.max(1, Math.round(bmp.width * scale)), Math.max(1, Math.round(bmp.height * scale)))
+  const c = document.createElement('canvas')
+  c.width = Math.max(1, Math.round(bmp.width * scale))
+  c.height = Math.max(1, Math.round(bmp.height * scale))
   const ctx = c.getContext('2d')!
   ctx.drawImage(bmp, 0, 0, c.width, c.height)
   const { default: jsQR } = await import('jsqr')

@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronRight, FileKey2, Fingerprint, FolderOpen, KeyRound, LoaderCircle, Plus, Trash2, WandSparkles } from 'lucide-react'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { toAppError } from '../core/errors'
 import { pickFile, pickVault, saveFile } from '../core/files'
 import { defaultPassphrase, generatePassphrase } from '../core/generator'
@@ -16,7 +16,7 @@ export interface KeyFile {
   data: ArrayBuffer
 }
 
-export function Unlock() {
+export function Unlock({ filling }: { filling: boolean }) {
   const { error } = useSession()
   const [vaults, setVaults] = useState<VaultInfo[] | null>(null)
   const [view, setView] = useState<View>({ at: 'list' })
@@ -82,25 +82,25 @@ export function Unlock() {
                 </ul>
               </section>
             )}
-            <div className="stack">
+            {!filling && <div className="stack">
               <Button kind={vaults.length ? 'plain' : 'primary'} icon={<Plus size={18} />} onClick={() => setView({ at: 'create' })}>
                 {t('createVault')}
               </Button>
               <Button icon={<FolderOpen size={18} />} onClick={open}>
                 {t('openVault')}
               </Button>
-            </div>
+            </div>}
             <p className="hint center">{t('offlineNote')}</p>
           </>
         )}
         {view.at === 'create' && <Create onBack={toList} />}
-        {view.at === 'unlock' && <UnlockForm key={view.info.id} info={view.info} onBack={toList} />}
+        {view.at === 'unlock' && <UnlockForm key={view.info.id} info={view.info} onBack={toList} filling={filling} />}
       </div>
     </main>
   )
 }
 
-function UnlockForm({ info, onBack }: { info: VaultInfo; onBack: () => void }) {
+function UnlockForm({ info, onBack, filling }: { info: VaultInfo; onBack: () => void; filling: boolean }) {
   const [password, setPassword] = useState('')
   const [keyFile, setKeyFile] = useState<KeyFile | null>(null)
   const [busy, setBusy] = useState(false)
@@ -117,6 +117,14 @@ function UnlockForm({ info, onBack }: { info: VaultInfo; onBack: () => void }) {
       setBusy(false)
     }
   }
+  const quick = () => run(() => session.quickUnlock(info, { title: t('quickUnlock'), cancel: t('cancel') }))
+  const asked = useRef(false)
+  useEffect(() => {
+    // Midt i et login skal biometrien komme frem af sig selv
+    if (!filling || !info.quick || asked.current) return
+    asked.current = true
+    void quick()
+  }, []) // eslint-disable-line
   const submit = (e: FormEvent) => {
     e.preventDefault()
     void run(async () => session.unlock(info, await makeCredentials(password, keyFile?.data), !!keyFile))
@@ -129,9 +137,11 @@ function UnlockForm({ info, onBack }: { info: VaultInfo; onBack: () => void }) {
           <ArrowLeft size={20} />
         </IconButton>
         <h2>{info.name}</h2>
-        <IconButton label={t('removeVault')} onClick={() => setAsking(true)}>
-          <Trash2 size={18} />
-        </IconButton>
+        {!filling && (
+          <IconButton label={t('removeVault')} onClick={() => setAsking(true)}>
+            <Trash2 size={18} />
+          </IconButton>
+        )}
       </div>
       <Field label={t('masterPassword')} error={error}>
         {(a) => <SecretInput {...a} what={t('masterPassword').toLowerCase()} autoFocus value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} />}
@@ -141,7 +151,7 @@ function UnlockForm({ info, onBack }: { info: VaultInfo; onBack: () => void }) {
         {t(busy ? 'unlocking' : 'unlock')}
       </Button>
       {info.quick && (
-        <Button icon={<Fingerprint size={18} />} disabled={busy} onClick={() => run(() => session.quickUnlock(info, { title: t('quickUnlock'), cancel: t('cancel') }))}>
+        <Button icon={<Fingerprint size={18} />} disabled={busy} onClick={quick}>
           {t('quickUnlock')}
         </Button>
       )}
