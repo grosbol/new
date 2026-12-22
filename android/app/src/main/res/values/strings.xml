@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nøgleskab</string>
+    <string name="title_activity_main">Nøgleskab</string>
+    <string name="package_name">app.noegleskab</string>
+    <string name="custom_url_scheme">app.noegleskab</string>
+</resources>

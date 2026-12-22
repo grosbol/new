@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+test-results/
+playwright-report/
+# En rigtig hvælving må aldrig ende i git
+*.kdbx
+*.keyx
+*.key
+*.keystore
+*.jks
+.venv/
