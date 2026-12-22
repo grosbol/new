@@ -45,7 +45,8 @@ jobs:
         with: { name: android-debug-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
 
   ios:
-    runs-on: macos-latest
+    # Intel, fordi arm64-maskinerne (macos-latest) ofte ikke er ledige
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
